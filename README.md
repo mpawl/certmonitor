@@ -87,6 +87,7 @@ Valid from: 2026-12-12T21:58:00Z
 Expires: 2027-03-12T21:58:00Z
 Duration: 90 days
 First seen: 2026-12-12T22:20:00+00:00
+Key type: ECDSA P-384
 Public key: Changed
 Certificate SHA-256: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
 crt.sh (public-key search):

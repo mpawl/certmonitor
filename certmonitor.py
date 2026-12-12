@@ -70,6 +70,16 @@ def public_key_status(entry, previous):
 def dns_name_set(entry):
     return frozenset(name.lower() for name in entry['dns_names'])
 
+def describe_key(pubkey):
+    key_type = pubkey.get('type')
+    if key_type == 'rsa':
+        bits = pubkey.get('bit_length')
+        return f'RSA {bits}' if bits else 'RSA'
+    if key_type == 'ecdsa':
+        curve = pubkey.get('curve')
+        return f'ECDSA {curve}' if curve and curve != 'unknown' else 'ECDSA'
+    return key_type.upper() if key_type and key_type != 'unknown' else 'Unknown'
+
 def construct_alert(domain, alert_list):
     count = len(alert_list)
     noun = 'certificate' if count == 1 else 'certificates'
@@ -91,6 +101,7 @@ def construct_alert(domain, alert_list):
             f"Expires: {entry['not_after']}\n"
             f"Duration: {days} {day_unit}\n"
             f"First seen: {first_seen}\n"
+            f"Key type: {describe_key(entry.get('pubkey') or {})}\n"
             f"Public key: {entry['public_key_status']}\n"
             f"Certificate SHA-256: {entry['cert_sha256']}\n"
             "crt.sh (public-key search):\n"
@@ -100,7 +111,7 @@ def construct_alert(domain, alert_list):
     return subject, '\n\n'.join(sections)
 
 def do_search(self, f, prev_run_set):
-    base_url = f'https://api.certspotter.com/v1/issuances?domain={self}&include_subdomains=true&expand=dns_names&expand=issuer'
+    base_url = f'https://api.certspotter.com/v1/issuances?domain={self}&include_subdomains=true&expand=dns_names&expand=issuer&expand=pubkey'
     alert_list = list()
     try:
         request = requests.get(base_url)
