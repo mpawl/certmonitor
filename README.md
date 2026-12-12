@@ -90,8 +90,8 @@ First seen: 2026-12-12T22:20:00+00:00
 Key type: ECDSA P-384
 Public key: Changed
 Certificate SHA-256: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
-crt.sh (certificate fingerprint):
-https://crt.sh/?sha256=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+Cert Spotter (issuance record):
+https://api.certspotter.com/v1/issuances/ISSUANCE_ID?expand=dns_names&expand=issuer&expand=pubkey
 ```
 
 Duration counts complete 24-hour periods from Valid from to Expires. First seen records when Certmonitor discovered the certificate.

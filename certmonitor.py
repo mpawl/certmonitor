@@ -10,6 +10,9 @@ from email.message import EmailMessage
 from email.policy import SMTP
 from dotenv import load_dotenv
 
+ISSUANCES_URL = 'https://api.certspotter.com/v1/issuances'
+ISSUANCE_FIELDS = 'expand=dns_names&expand=issuer&expand=pubkey'
+
 # Args
 parser = argparse.ArgumentParser()
 parser.add_argument('--domain', nargs='?', type=str, required=True, help='Domain or hostname to monitor in CT logs.')
@@ -104,14 +107,14 @@ def construct_alert(domain, alert_list):
             f"Key type: {describe_key(entry.get('pubkey') or {})}\n"
             f"Public key: {entry['public_key_status']}\n"
             f"Certificate SHA-256: {entry['cert_sha256']}\n"
-            "crt.sh (certificate fingerprint):\n"
-            f"https://crt.sh/?sha256={entry['cert_sha256']}"
+            "Cert Spotter (issuance record):\n"
+            f"{ISSUANCES_URL}/{entry['id']}?{ISSUANCE_FIELDS}"
         )
 
     return subject, '\n\n'.join(sections)
 
 def do_search(self, f, prev_run_set):
-    base_url = f'https://api.certspotter.com/v1/issuances?domain={self}&include_subdomains=true&expand=dns_names&expand=issuer&expand=pubkey'
+    base_url = f'{ISSUANCES_URL}?domain={self}&include_subdomains=true&{ISSUANCE_FIELDS}'
     alert_list = list()
     try:
         request = requests.get(base_url)
