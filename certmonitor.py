@@ -53,6 +53,23 @@ def send_email(subject, body):
     except:
         print('Could not conenct to email server or TLS negotiation error.')
 
+def certificate_time(value):
+    return datetime.fromisoformat(value.replace('Z', '+00:00'))
+
+def public_key_status(entry, previous):
+    valid_from = certificate_time(entry['not_before'])
+    earlier = [(start, key) for start, key in previous if start < valid_from]
+    if not earlier:
+        return 'No prior match'
+    latest = max(start for start, _ in earlier)
+    keys = {key for start, key in earlier if start == latest}
+    if len(keys) != 1:
+        return 'Ambiguous prior match'
+    return 'Reused' if entry['pubkey_sha256'] in keys else 'Changed'
+
+def dns_name_set(entry):
+    return frozenset(name.lower() for name in entry['dns_names'])
+
 def construct_alert(domain, alert_list):
     count = len(alert_list)
     noun = 'certificate' if count == 1 else 'certificates'
@@ -62,8 +79,8 @@ def construct_alert(domain, alert_list):
     ]
     first_seen = datetime.now(timezone.utc).isoformat(timespec='seconds')
     for entry in alert_list:
-        valid_from = datetime.fromisoformat(entry['not_before'].replace('Z', '+00:00'))
-        expires = datetime.fromisoformat(entry['not_after'].replace('Z', '+00:00'))
+        valid_from = certificate_time(entry['not_before'])
+        expires = certificate_time(entry['not_after'])
         days = (expires - valid_from).days
         day_unit = 'day' if days == 1 else 'days'
         issuer = (entry.get('issuer') or {}).get('friendly_name') or 'Unknown'
@@ -74,6 +91,7 @@ def construct_alert(domain, alert_list):
             f"Expires: {entry['not_after']}\n"
             f"Duration: {days} {day_unit}\n"
             f"First seen: {first_seen}\n"
+            f"Public key: {entry['public_key_status']}\n"
             f"Certificate SHA-256: {entry['cert_sha256']}\n"
             "crt.sh (public-key search):\n"
             f"https://crt.sh/?spkisha256={entry['pubkey_sha256']}&exclude=expired&deduplicate=Y"
@@ -87,8 +105,18 @@ def do_search(self, f, prev_run_set):
     try:
         request = requests.get(base_url)
         response = request.json()
+        previous_by_names = {}
+        for entry in response:
+            if entry['cert_sha256'] in prev_run_set:
+                previous_by_names.setdefault(dns_name_set(entry), []).append(
+                    (certificate_time(entry['not_before']), entry['pubkey_sha256'])
+                )
+
         for dct in response:
             if dct['cert_sha256'] not in prev_run_set:
+                dct['public_key_status'] = public_key_status(
+                    dct, previous_by_names.get(dns_name_set(dct), ())
+                )
                 alert_list.append(dct)
                 f.write(dct['cert_sha256'] + '\n')
 

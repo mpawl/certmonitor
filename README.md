@@ -87,9 +87,12 @@ Valid from: 2026-12-12T21:58:00Z
 Expires: 2027-03-12T21:58:00Z
 Duration: 90 days
 First seen: 2026-12-12T22:20:00+00:00
+Public key: Changed
 Certificate SHA-256: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
 crt.sh (public-key search):
 https://crt.sh/?spkisha256=f09ec3bce9e4c11f391ffd212e986b132bca392092dde67c2cb55f1affc57a3a&exclude=expired&deduplicate=Y
 ```
 
 Duration counts complete 24-hour periods from Valid from to Expires. First seen records when Certmonitor discovered the certificate.
+
+Public key compares the alert with the latest earlier certificate in the current Cert Spotter response that has the same DNS names and is already in the seen log. When the response has no eligible prior certificate or the latest candidates disagree, the alert reports that instead.
