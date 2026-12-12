@@ -104,8 +104,8 @@ def construct_alert(domain, alert_list):
             f"Key type: {describe_key(entry.get('pubkey') or {})}\n"
             f"Public key: {entry['public_key_status']}\n"
             f"Certificate SHA-256: {entry['cert_sha256']}\n"
-            "crt.sh (public-key search):\n"
-            f"https://crt.sh/?spkisha256={entry['pubkey_sha256']}&exclude=expired&deduplicate=Y"
+            "crt.sh (certificate fingerprint):\n"
+            f"https://crt.sh/?sha256={entry['cert_sha256']}"
         )
 
     return subject, '\n\n'.join(sections)
