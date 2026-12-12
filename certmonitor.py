@@ -5,6 +5,9 @@ import requests
 import sys
 import smtplib
 import os
+from datetime import datetime, timezone
+from email.message import EmailMessage
+from email.policy import SMTP
 from dotenv import load_dotenv
 
 # Args
@@ -23,17 +26,12 @@ EMAIL_PASSWORD = os.getenv('EMAIL_PASSWORD')
 EMAIL_SERVER = os.getenv('EMAIL_SERVER')
 EMAIL_SERVER_PORT = os.getenv('EMAIL_SERVER_PORT')
 
-def send_email(alert_data):
-    sent_from = EMAIL_USER
-    sent_to = args.destemail
-    body = alert_data
-
-    email_text = """\
-Subject: CTmon Alert
-
-%s
-
-""" % (str(body))
+def send_email(subject, body):
+    message = EmailMessage(policy=SMTP)
+    message['From'] = EMAIL_USER
+    message['To'] = args.destemail
+    message['Subject'] = subject
+    message.set_content(body, cte='quoted-printable')
     try:
         server = smtplib.SMTP(EMAIL_SERVER, EMAIL_SERVER_PORT)
         server.starttls()
@@ -48,35 +46,50 @@ Subject: CTmon Alert
         except: 
             print('Could not log in to email server successfully.')
 
-        server.sendmail(sent_from, sent_to, email_text)
+        server.send_message(message)
         server.close()
 
         print('Email sent!')
     except:
         print('Could not conenct to email server or TLS negotiation error.')
 
-def construct_body(alert_set):
-    body = ""
-    for entry in alert_set:
-        alert_entry = "SHA256:  " + str(entry['sha256']) + '\n' + "Created: " + str(entry['not_before']) + '\n' + "Host(s): " + str(entry['dns_names']) + '\n' + "Link: " + str(entry['link']) + '\n\n'
-        body += alert_entry
+def construct_alert(domain, alert_list):
+    count = len(alert_list)
+    noun = 'certificate' if count == 1 else 'certificates'
+    subject = f'[CT] {domain} | {count} newly seen {noun}'
+    sections = [
+        f'Certmonitor found {count} newly seen {noun} in Certificate Transparency logs for {domain}.'
+    ]
+    first_seen = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    for entry in alert_list:
+        valid_from = datetime.fromisoformat(entry['not_before'].replace('Z', '+00:00'))
+        expires = datetime.fromisoformat(entry['not_after'].replace('Z', '+00:00'))
+        days = (expires - valid_from).days
+        day_unit = 'day' if days == 1 else 'days'
+        issuer = (entry.get('issuer') or {}).get('friendly_name') or 'Unknown'
+        sections.append(
+            f"{', '.join(entry['dns_names'])}\n"
+            f"Issuer: {issuer}\n"
+            f"Valid from: {entry['not_before']}\n"
+            f"Expires: {entry['not_after']}\n"
+            f"Duration: {days} {day_unit}\n"
+            f"First seen: {first_seen}\n"
+            f"Certificate SHA-256: {entry['cert_sha256']}\n"
+            "crt.sh (public-key search):\n"
+            f"https://crt.sh/?spkisha256={entry['pubkey_sha256']}&exclude=expired&deduplicate=Y"
+        )
 
-    # Print results to stdout whether or not email alerting configured
-    print('\n')
-    print(body)
-
-    return body
+    return subject, '\n\n'.join(sections)
 
 def do_search(self, f, prev_run_set):
-    base_url = f'https://api.certspotter.com/v1/issuances?domain={self}&include_subdomains=true&expand=dns_names&expand=cert'
+    base_url = f'https://api.certspotter.com/v1/issuances?domain={self}&include_subdomains=true&expand=dns_names&expand=issuer'
     alert_list = list()
     try:
         request = requests.get(base_url)
         response = request.json()
         for dct in response:
             if dct['cert_sha256'] not in prev_run_set:
-                d = dct['cert']
-                alert_list.append({'sha256':d['sha256'], 'dns_names':str(dct['dns_names']), 'not_before':dct['not_before'], 'link':str(f"https://crt.sh/?spkisha256={dct['pubkey_sha256']}&exclude=expired&deduplicate=Y")})
+                alert_list.append(dct)
                 f.write(dct['cert_sha256'] + '\n')
 
     except Exception as e:
@@ -106,10 +119,11 @@ def main():
         prev_run_set.add(line.strip())
 
     alert_list = do_search(args.domain, f, prev_run_set)
-    #print(alert_list)
-    b = construct_body(alert_list)
-    if b and send_alert:
-        send_email(b)
+    if alert_list:
+        subject, body = construct_alert(args.domain, alert_list)
+        print(f'\n{body}\n')
+        if send_alert:
+            send_email(subject, body)
 
 if __name__ == "__main__":
     main()

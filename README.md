@@ -74,11 +74,22 @@ You may also use this foundation to create a bash script and call the bash scrip
 
 # Results
 
-If an unseen active certificate is found, the output will look as follows, in stdout and in the email alert. 
+When Certmonitor discovers an unseen certificate, it prints the alert body to stdout and sends it as plain text if email is configured. The email subject includes the monitored domain and the number of newly seen certificates.
 
 ```
-SHA256:  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
-Created: 2024-01-01T00:00:00Z
-Host(s): ['*.example.com', 'example.com']
-Link:  https://crt.sh/?spkisha256=f09ec3bce9e4c11f391ffd212e986b132bca392092dde67c2cb55f1affc57a3a&exclude=expired&deduplicate=Y
+Subject: [CT] example.com | 1 newly seen certificate
+
+Certmonitor found 1 newly seen certificate in Certificate Transparency logs for example.com.
+
+example.com, *.example.com
+Issuer: Let's Encrypt
+Valid from: 2026-12-12T21:58:00Z
+Expires: 2027-03-12T21:58:00Z
+Duration: 90 days
+First seen: 2026-12-12T22:20:00+00:00
+Certificate SHA-256: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+crt.sh (public-key search):
+https://crt.sh/?spkisha256=f09ec3bce9e4c11f391ffd212e986b132bca392092dde67c2cb55f1affc57a3a&exclude=expired&deduplicate=Y
 ```
+
+Duration counts complete 24-hour periods from Valid from to Expires. First seen records when Certmonitor discovered the certificate.
