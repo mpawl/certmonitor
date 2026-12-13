@@ -74,12 +74,12 @@ You may also use this foundation to create a bash script and call the bash scrip
 
 # Results
 
-When Certmonitor discovers an unseen certificate, it prints the alert body to stdout and sends it as plain text if email is configured. The email subject includes the monitored domain and the number of newly seen certificates.
+When Certmonitor discovers an unseen certificate, it prints the alert body to stdout and sends it as plain text if email is configured. The email subject includes the monitored domain and the number of new certificates.
 
 ```
-Subject: [CT] example.com | 1 newly seen certificate
+Subject: [CT] example.com | 1 new certificate
 
-Certmonitor found 1 newly seen certificate in Certificate Transparency logs for example.com.
+Certmonitor found 1 new certificate in Certificate Transparency logs for example.com.
 
 example.com, *.example.com
 Issuer: Let's Encrypt
@@ -92,7 +92,7 @@ Public key: Changed
 Certificate SHA-256: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
 Censys (certificate details):
 https://platform.censys.io/certificates/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
-crt.sh (public-key search, fallback):
+crt.sh (unreliable):
 https://crt.sh/?spkisha256=PUBLIC_KEY_SHA256
 ```
 

@@ -86,9 +86,9 @@ def describe_key(pubkey):
 def construct_alert(domain, alert_list):
     count = len(alert_list)
     noun = 'certificate' if count == 1 else 'certificates'
-    subject = f'[CT] {domain} | {count} newly seen {noun}'
+    subject = f'[CT] {domain} | {count} new {noun}'
     sections = [
-        f'Certmonitor found {count} newly seen {noun} in Certificate Transparency logs for {domain}.'
+        f'Certmonitor found {count} new {noun} in Certificate Transparency logs for {domain}.'
     ]
     first_seen = datetime.now(timezone.utc).isoformat(timespec='seconds')
     for entry in alert_list:
@@ -109,7 +109,7 @@ def construct_alert(domain, alert_list):
             f"Certificate SHA-256: {entry['cert_sha256']}\n"
             "Censys (certificate details):\n"
             f"https://platform.censys.io/certificates/{entry['cert_sha256']}\n"
-            "crt.sh (public-key search, fallback):\n"
+            "crt.sh (unreliable):\n"
             f"https://crt.sh/?spkisha256={entry['pubkey_sha256']}"
         )
 
