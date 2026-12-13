@@ -107,7 +107,9 @@ def construct_alert(domain, alert_list):
             f"Key type: {describe_key(entry.get('pubkey') or {})}\n"
             f"Public key: {entry['public_key_status']}\n"
             f"Certificate SHA-256: {entry['cert_sha256']}\n"
-            "Cert Spotter (issuance record):\n"
+            "crt.sh (certificates using this key):\n"
+            f"https://crt.sh/?spkisha256={entry['pubkey_sha256']}\n"
+            "Cert Spotter (exact issuance, fallback):\n"
             f"{ISSUANCES_URL}/{entry['id']}?{ISSUANCE_FIELDS}"
         )
 

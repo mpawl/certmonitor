@@ -90,10 +90,14 @@ First seen: 2026-12-12T22:20:00+00:00
 Key type: ECDSA P-384
 Public key: Changed
 Certificate SHA-256: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
-Cert Spotter (issuance record):
+crt.sh (certificates using this key):
+https://crt.sh/?spkisha256=PUBLIC_KEY_SHA256
+Cert Spotter (exact issuance, fallback):
 https://api.certspotter.com/v1/issuances/ISSUANCE_ID?expand=dns_names&expand=issuer&expand=pubkey
 ```
 
 Duration counts complete 24-hour periods from Valid from to Expires. First seen records when Certmonitor discovered the certificate.
 
 Public key compares the alert with the latest earlier certificate in the current Cert Spotter response that has the same DNS names and is already in the seen log. When the response has no eligible prior certificate or the latest candidates disagree, the alert reports that instead.
+
+The crt.sh search can include certificates and precertificates that share the public key. The Cert Spotter link opens the exact issuance record if crt.sh has no match.
